@@ -57,6 +57,8 @@ class AppAuthenticator(Authenticator):
         headers = {
             "X-CSRFToken": handler.cookies[CSRF_COOKIE_NAME].value,
             "Referer": f"{handler.request.protocol}://{handler.request.host}",
+            # Proves to the app that the hub is asking, not the user's browser
+            "X-Hub-Token": os.environ["HUB_API_TOKEN"],
         }
         try:
             # We need to avoid blocking calls here, otherwise the whole Tornado loop is blocked and cannot process
