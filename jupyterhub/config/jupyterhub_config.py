@@ -1,5 +1,6 @@
 import asyncio
 import functools
+import hmac
 import os
 
 import requests
@@ -43,7 +44,7 @@ class AppAuthenticator(Authenticator):
             (r"/logout", AppAuthenticatorLogoutHandler),
         ]
 
-    async def _app_request(self, url, handler, **extra):
+    async def _app_request(self, url, handler, extra_headers=None, **extra):
         loop = asyncio.get_running_loop()
         try:
             cookies = {
@@ -57,6 +58,7 @@ class AppAuthenticator(Authenticator):
         headers = {
             "X-CSRFToken": handler.cookies[CSRF_COOKIE_NAME].value,
             "Referer": f"{handler.request.protocol}://{handler.request.host}",
+            **(extra_headers or {}),
         }
         try:
             # We need to avoid blocking calls here, otherwise the whole Tornado loop is blocked and cannot process
@@ -110,6 +112,16 @@ class AppAuthenticator(Authenticator):
             os.environ["WORKSPACE_CREDENTIALS_URL"],
             spawner.handler,
             data={"workspace": spawner.name},
+            # Proves to the app that the hub is asking, not the user's browser. Derived from the API token rather
+            # than the token itself, which would give control over the hub if it leaked. Must match the app's
+            # is_hub_request().
+            extra_headers={
+                "X-Hub-Token": hmac.new(
+                    os.environ["HUB_API_TOKEN"].encode(),
+                    b"workspace-credentials",
+                    "sha256",
+                ).hexdigest()
+            },
         )
 
         # Let's use the hash generated on the app side
