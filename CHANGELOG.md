@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/BLSQ/openhexa-notebooks/compare/3.0.2...3.1.0) (2026-12-21)
+
+
+### Features
+
+* **settings:** hub token in requests (HEXA-1986) ([#132](https://github.com/BLSQ/openhexa-notebooks/issues/132)) ([02a2360](https://github.com/BLSQ/openhexa-notebooks/commit/02a2360d13af33e00502d76f04a2c4c1c110ed5a))
+
 ## [3.0.2](https://github.com/BLSQ/openhexa-notebooks/compare/3.0.1...3.0.2) (2026-11-23)
 
 
