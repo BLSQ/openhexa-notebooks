@@ -15,6 +15,18 @@ from tornado import web
 # environments sharing a parent cookie domain.
 SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "sessionid")
 CSRF_COOKIE_NAME = os.environ.get("CSRF_COOKIE_NAME", "csrftoken")
+END_SESSION_TIMEOUT = 10
+
+
+def hub_proof(purpose):
+    """Proves to the app that the hub is asking, not the user's browser.
+
+    Derived from the API token rather than the token itself, which would give control over the hub if it leaked, and
+    from the purpose, so that it only allows one action. Must match the app's is_hub_request().
+    """
+    return hmac.new(
+        os.environ["HUB_API_TOKEN"].encode(), purpose.encode(), "sha256"
+    ).hexdigest()
 
 
 # Custom authentication code to be mounted when running the hub (using hub.extraFiles in z2jh mode, or COPY / volumes
@@ -112,16 +124,7 @@ class AppAuthenticator(Authenticator):
             os.environ["WORKSPACE_CREDENTIALS_URL"],
             spawner.handler,
             data={"workspace": spawner.name},
-            # Proves to the app that the hub is asking, not the user's browser. Derived from the API token rather
-            # than the token itself, which would give control over the hub if it leaked. Must match the app's
-            # is_hub_request().
-            extra_headers={
-                "X-Hub-Token": hmac.new(
-                    os.environ["HUB_API_TOKEN"].encode(),
-                    b"workspace-credentials",
-                    "sha256",
-                ).hexdigest()
-            },
+            extra_headers={"X-Hub-Token": hub_proof("workspace-credentials")},
         )
 
         # Let's use the hash generated on the app side
@@ -187,6 +190,39 @@ class AppAuthenticator(Authenticator):
                 "HEXA_WORKSPACE": spawner.name,
             }
         )
+
+    async def post_spawn_stop(self, user, spawner):
+        """Tell the app that a server stopped, so that the token it was given stops working.
+
+        Sends the token when the hub still has it, so that a late call cannot end the session of the next start. It is
+        lost when the hub restarts, and the app then ends the session of the user in the workspace. Never raises: the
+        app also expires tokens on its own.
+        """
+        url = os.environ.get("NOTEBOOK_SESSION_END_URL")
+        if not url or spawner.name == "":
+            return
+
+        data = {"username": user.name, "workspace": spawner.name}
+        token = spawner.environment.get("HEXA_TOKEN")
+        if token:
+            data["token"] = token
+
+        loop = asyncio.get_running_loop()
+        try:
+            # Not blocking the Tornado loop, as in _app_request()
+            response = await loop.run_in_executor(
+                None,
+                functools.partial(
+                    requests.post,
+                    url,
+                    data=data,
+                    headers={"X-Hub-Token": hub_proof("notebook-session-end")},
+                    timeout=END_SESSION_TIMEOUT,
+                ),
+            )
+            response.raise_for_status()
+        except requests.RequestException as e:
+            self.log.error(f"Could not end the notebook session of {spawner.name} for {user.name} ({e})")
 
 
 class AppAuthenticatorLoginHandler(BaseHandler):
