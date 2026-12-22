@@ -64,6 +64,7 @@ Key variables for local development:
 - `AUTHENTICATION_URL`: App authentication endpoint
 - `DEFAULT_CREDENTIALS_URL`: Default credentials endpoint (no longer read by the hub)
 - `WORKSPACE_CREDENTIALS_URL`: Workspace credentials endpoint
+- `NOTEBOOK_SESSION_END_URL`: Endpoint told when a server stops, so that its token stops working (optional)
 - `HEXA_SERVER_URL`: OpenHEXA server URL
 - `HUB_DB_URL`: PostgreSQL connection string
 - `JUPYTER_IMAGE`: Default notebook image

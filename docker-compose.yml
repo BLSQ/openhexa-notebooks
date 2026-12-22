@@ -22,6 +22,7 @@ services:
       AUTHENTICATION_URL: http://app:8000/notebooks/authenticate/
       DEFAULT_CREDENTIALS_URL: http://app:8000/notebooks/default-credentials/
       WORKSPACE_CREDENTIALS_URL: http://app:8000/workspaces/credentials/
+      NOTEBOOK_SESSION_END_URL: http://app:8000/notebooks/end-session/
       LOGOUT_REDIRECT_URL: http://app:8000/
       HEXA_SERVER_URL: http://app:8000/
       CONTENT_SECURITY_POLICY: "frame-ancestors 'self' localhost:*"
