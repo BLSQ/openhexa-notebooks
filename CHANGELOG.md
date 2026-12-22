@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0](https://github.com/BLSQ/openhexa-notebooks/compare/3.1.0...3.2.0) (2026-12-22)
+
+
+### Features
+
+* **settings:** revoke token on ending server (HEXA-1986) ([#135](https://github.com/BLSQ/openhexa-notebooks/issues/135)) ([f41c221](https://github.com/BLSQ/openhexa-notebooks/commit/f41c22133011bd2aa595c77856c2cecc30d77e88))
+
 ## [3.1.0](https://github.com/BLSQ/openhexa-notebooks/compare/3.0.2...3.1.0) (2026-12-21)
 
 
