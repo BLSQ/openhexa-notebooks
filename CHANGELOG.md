@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/BLSQ/openhexa-notebooks/compare/3.2.0...3.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* update k8s-hub to 4.5.0 (CVE-2026-136270) ([#137](https://github.com/BLSQ/openhexa-notebooks/issues/137)) ([60f5065](https://github.com/BLSQ/openhexa-notebooks/commit/60f506551e925d045364a9d0dabfa637b461c14b))
+
 ## [3.2.0](https://github.com/BLSQ/openhexa-notebooks/compare/3.1.0...3.2.0) (2026-12-22)
 
 
